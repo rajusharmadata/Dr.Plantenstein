@@ -23,8 +23,7 @@ const start = async () => {
     console.log(`
 🌿 ─────────────────────────────────────────────────────────
    Dr. Planteinstein API Server
-   Local Network: http://192.168.31.68:${PORT}/api
-   Localhost: http://localhost:${PORT}
+   Localhost: http://localhost:${PORT}/api
    Environment: ${process.env.NODE_ENV || "development"}
 🌿 ─────────────────────────────────────────────────────────
     `);

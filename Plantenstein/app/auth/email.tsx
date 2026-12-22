@@ -338,8 +338,8 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.md,
   },
   errorText: {
-    color: COLORS.warningText,
     ...TYPOGRAPHY.small,
+    color: COLORS.warningText,
     marginTop: SPACING.xs,
     marginBottom: SPACING.md,
   },

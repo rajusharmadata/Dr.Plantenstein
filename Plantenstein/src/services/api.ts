@@ -14,8 +14,11 @@ const { API_BASE_URL } = (Constants.expoConfig?.extra ?? {}) as {
 
 // `API_BASE_URL` is configurable in `app.json` (Expo "extra" field).
 // This avoids hardcoding `localhost`, which does not work on physical devices.
-const BASE_URL = API_BASE_URL ?? "http://192.168.31.68:3000/api";
-const SERVER_IP = "192.168.31.68:3000";
+// EXPO_PUBLIC_API_BASE_URL wins (set it to the deployed API, or to your
+// machine's LAN IP when testing on a physical phone).
+const BASE_URL =
+  process.env.EXPO_PUBLIC_API_BASE_URL ?? API_BASE_URL ?? "http://localhost:3000/api";
+const SERVER_HOST = BASE_URL.replace(/^https?:\/\//, "").replace(/\/api\/?$/, "");
 
 /**
  * Normalizes image URLs to ensure they are accessible on physical devices.
@@ -34,8 +37,8 @@ export const formatImageUrl = (url: string): string => {
 
   for (const pattern of localPatterns) {
     if (pattern.test(formattedUrl)) {
-      // Replace the local/tunnel host with our known SERVER_IP.
-      formattedUrl = formattedUrl.replace(pattern, SERVER_IP);
+      // Replace the local/tunnel host with our known SERVER_HOST.
+      formattedUrl = formattedUrl.replace(pattern, SERVER_HOST);
       // Ensure we use http (as we're targeting a local IP)
       formattedUrl = formattedUrl.replace(/^https:/, "http:");
       return formattedUrl;
@@ -45,9 +48,9 @@ export const formatImageUrl = (url: string): string => {
   // Handle relative paths (e.g. "uploads/scan.jpg")
   if (!url.startsWith("http")) {
     if (url.startsWith("/")) {
-      return `http://${SERVER_IP}${url}`;
+      return `http://${SERVER_HOST}${url}`;
     }
-    return `http://${SERVER_IP}/uploads/${url}`;
+    return `http://${SERVER_HOST}/uploads/${url}`;
   }
 
   return url;

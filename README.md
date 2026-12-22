@@ -26,7 +26,15 @@ cd server && npm install && node index.js
 cd Plantenstein && npm install && npx expo start
 ```
 
-> Configure API keys (Cloudinary, GenAI) via environment variables before running the server.
+> Copy `server/.env.example` to `server/.env` and fill it in (MongoDB, JWT,
+> SMTP for email OTP, Gemini, weather, Cloudinary). Without `MONGO_URI` the
+> server still starts so `/api/health` answers, but data/AI routes need the keys.
+> The app reads `EXPO_PUBLIC_API_BASE_URL` (see `Plantenstein/.env.example`);
+> on a physical phone use your computer's LAN IP or the deployed API URL.
+
+## Deploy
+Server: Render via `render.yaml` (Docker, `server/Dockerfile`, health `/api/health`).
+App: Expo — `npx expo export --platform web` for a web build, or EAS for native.
 
 ## 👤 Author
 

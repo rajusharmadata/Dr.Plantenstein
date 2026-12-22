@@ -16,7 +16,8 @@ const LANGUAGE_KEY = "user-language";
 // Get initial language based on device settings
 const locales = Localization.getLocales();
 const deviceLocale = locales && locales.length > 0 ? locales[0].languageCode : "en";
-const initialLanguage = resources[deviceLocale as keyof typeof resources] ? deviceLocale : "en";
+const initialLanguage: string =
+  deviceLocale && resources[deviceLocale as keyof typeof resources] ? deviceLocale : "en";
 
 i18n
   .use(initReactI18next)
