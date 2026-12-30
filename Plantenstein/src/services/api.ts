@@ -17,7 +17,7 @@ const { API_BASE_URL } = (Constants.expoConfig?.extra ?? {}) as {
 // EXPO_PUBLIC_API_BASE_URL wins (set it to the deployed API, or to your
 // machine's LAN IP when testing on a physical phone).
 const BASE_URL =
-  process.env.EXPO_PUBLIC_API_BASE_URL ?? API_BASE_URL ?? "http://localhost:3000/api";
+  process.env.EXPO_PUBLIC_API_BASE_URL ?? API_BASE_URL ?? "https://dr-plantenstein.onrender.com/api";
 const SERVER_HOST = BASE_URL.replace(/^https?:\/\//, "").replace(/\/api\/?$/, "");
 
 /**
@@ -39,8 +39,12 @@ export const formatImageUrl = (url: string): string => {
     if (pattern.test(formattedUrl)) {
       // Replace the local/tunnel host with our known SERVER_HOST.
       formattedUrl = formattedUrl.replace(pattern, SERVER_HOST);
-      // Ensure we use http (as we're targeting a local IP)
-      formattedUrl = formattedUrl.replace(/^https:/, "http:");
+      // Local dev hosts are http; the deployed https host stays https.
+      if (/^(localhost|127\.0\.0\.1|192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(SERVER_HOST)) {
+        formattedUrl = formattedUrl.replace(/^https:/, "http:");
+      } else {
+        formattedUrl = formattedUrl.replace(/^http:/, "https:");
+      }
       return formattedUrl;
     }
   }
@@ -48,9 +52,9 @@ export const formatImageUrl = (url: string): string => {
   // Handle relative paths (e.g. "uploads/scan.jpg")
   if (!url.startsWith("http")) {
     if (url.startsWith("/")) {
-      return `http://${SERVER_HOST}${url}`;
+      return `${BASE_URL.startsWith("https:") ? "https" : "http"}://${SERVER_HOST}${url}`;
     }
-    return `http://${SERVER_HOST}/uploads/${url}`;
+    return `${BASE_URL.startsWith("https:") ? "https" : "http"}://${SERVER_HOST}/uploads/${url}`;
   }
 
   return url;
